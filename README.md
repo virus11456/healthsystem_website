@@ -14,8 +14,8 @@ python3 -m http.server 8000
 ```
 index.html              首頁（所有區塊）
 assets/css/style.css    樣式與響應式斷點（1024px、700px）
-assets/js/main.js       互動：首屏 3D、使用流程分頁、AI 草稿打字、機構選擇器、預約表單
-assets/vendor/three.min.js   three.js r149（UMD 版）
+assets/js/main.js       互動：首屏影片、使用流程分頁、AI 草稿打字、機構選擇器、預約表單
+assets/video/           首屏影片（Gemini 生成，9 秒無縫循環、無聲；webm + mp4）
 assets/img/             照片（AI 生成，webp）
 ```
 
@@ -28,5 +28,5 @@ assets/img/             照片（AI 生成，webp）
 - 價格、方案內容、電話、Email、地址、LINE 帳號、公司名稱都是示意用的假資料
 - 資安與個資說明需換成已確認的正式內容，並補上隱私權政策、服務條款頁
 - 預約表單目前只在前端驗證，不會送出資料（見 `main.js` 的 TODO）
-- 照片是 AI 生成，建議換成合作機構的實拍
+- 照片與首屏影片是 AI 生成，建議換成合作機構的實拍
 - 「登入」「免費試用」「使用手冊」「評鑑知識文章」尚無目的地
