@@ -199,34 +199,15 @@
     });
   }
 
-  /* ---------------- 首屏影片 ---------------- */
+  /* ---------------- 首屏影片：自動循環播放（系統要求減少動態時停在首格） ---------------- */
   var video = document.getElementById('hero-video');
-  var toggle = $('[data-action="video-toggle"]');
-  var userPaused = false;
-  function setToggle(playing) {
-    if (!toggle) return;
-    toggle.setAttribute('aria-label', playing ? '暫停背景影片' : '播放背景影片');
-    $('.ic-pause', toggle).hidden = !playing;
-    $('.ic-play', toggle).hidden = playing;
-  }
-  function tryPlay() {
-    if (!video || userPaused || reduce) return;
-    var pr = video.play();
-    if (pr && pr.catch) pr.catch(function () { setToggle(false); });
-    setToggle(true);
-  }
   if (video) {
-    var saveData = navigator.connection && navigator.connection.saveData;
-    if (reduce || saveData) { userPaused = true; setToggle(false); }
-    else tryPlay();
-    if (window.IntersectionObserver) {
-      new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) tryPlay(); else video.pause(); });
-      }, { threshold: 0.15 }).observe(video);
+    if (reduce) { video.removeAttribute('autoplay'); video.pause(); }
+    else {
+      var keepPlaying = function () { if (video.paused && !document.hidden) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } };
+      keepPlaying();
+      video.addEventListener('pause', function () { setTimeout(keepPlaying, 300); });
+      document.addEventListener('visibilitychange', keepPlaying);
     }
-    if (toggle) toggle.addEventListener('click', function () {
-      if (video.paused) { userPaused = false; reduce = false; tryPlay(); }
-      else { userPaused = true; video.pause(); setToggle(false); }
-    });
   }
 })();
