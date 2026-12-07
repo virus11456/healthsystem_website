@@ -1,5 +1,5 @@
 /* 安心居家評鑑資料系統｜官網互動
- * - 首屏影片（照護現場，可暫停）+ AI 草稿打字小卡
+ * - 首屏文件整理影片（播一次停在結果）+ AI 草稿打字小卡；下方照護影片循環
  * - 使用流程：四步驟分頁，自動輪播，第 3 步打字示範、第 4 步分數
  * - 產品示意卡：使用者輸入 → AI 草稿打字循環
  * - 適用機構選擇器、預約表單驗證（原型：不會真的送出）
@@ -199,34 +199,53 @@
     });
   }
 
-  /* ---------------- 首屏影片 ---------------- */
-  var video = document.getElementById('hero-video');
-  var toggle = $('[data-action="video-toggle"]');
-  var userPaused = false;
-  function setToggle(playing) {
-    if (!toggle) return;
-    toggle.setAttribute('aria-label', playing ? '暫停背景影片' : '播放背景影片');
-    $('.ic-pause', toggle).hidden = !playing;
-    $('.ic-play', toggle).hidden = playing;
-  }
-  function tryPlay() {
-    if (!video || userPaused || reduce) return;
-    var pr = video.play();
-    if (pr && pr.catch) pr.catch(function () { setToggle(false); });
-    setToggle(true);
-  }
-  if (video) {
-    var saveData = navigator.connection && navigator.connection.saveData;
-    if (reduce || saveData) { userPaused = true; setToggle(false); }
-    else tryPlay();
+  /* ---------------- 影片：首屏文件整理（播一次停在結果）、照護影片（循環） ---------------- */
+  var saveData = !!(navigator.connection && navigator.connection.saveData);
+  $$('[data-video-wrap]').forEach(function (wrap) {
+    var video = $('video', wrap);
+    var btn = $('[data-video-toggle]', wrap);
+    if (!video) return;
+    var once = video.getAttribute('data-video') === 'once';
+    var userPaused = reduce || saveData;
+    var ended = false;
+
+    function icons(state) { // 'playing' | 'paused' | 'ended'
+      if (!btn) return;
+      $('.ic-pause', btn).hidden = state !== 'playing';
+      $('.ic-play', btn).hidden = state !== 'paused';
+      $('.ic-replay', btn).hidden = state !== 'ended';
+      btn.setAttribute('aria-label', state === 'playing' ? '暫停影片' : state === 'ended' ? '重播動畫' : '播放影片');
+    }
+    function play() {
+      var pr = video.play();
+      if (pr && pr.catch) pr.catch(function () { icons('paused'); });
+      icons('playing');
+    }
+    function showEnd() { // 停在最後一格（整理好的狀態）
+      var go = function () { try { video.currentTime = Math.max(0, video.duration - 0.05); } catch (e) {} };
+      if (video.readyState >= 1) go(); else video.addEventListener('loadedmetadata', go, { once: true });
+      ended = true; icons('ended');
+    }
+
+    video.addEventListener('ended', function () { if (once) { ended = true; icons('ended'); } });
+
+    if (userPaused) {
+      if (once) showEnd(); else icons('paused');
+    }
+
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) tryPlay(); else video.pause(); });
-      }, { threshold: 0.15 }).observe(video);
-    }
-    if (toggle) toggle.addEventListener('click', function () {
-      if (video.paused) { userPaused = false; reduce = false; tryPlay(); }
-      else { userPaused = true; video.pause(); setToggle(false); }
+        es.forEach(function (e) {
+          if (e.isIntersecting) { if (!userPaused && !ended) play(); }
+          else if (!video.paused) video.pause();
+        });
+      }, { threshold: 0.2 }).observe(wrap);
+    } else if (!userPaused) play();
+
+    if (btn) btn.addEventListener('click', function () {
+      if (ended) { ended = false; userPaused = false; video.currentTime = 0; play(); return; }
+      if (video.paused) { userPaused = false; play(); }
+      else { userPaused = true; video.pause(); icons('paused'); }
     });
-  }
+  });
 })();
