@@ -15,7 +15,7 @@ python3 -m http.server 8000
 index.html              首頁（所有區塊）
 assets/css/style.css    樣式與響應式斷點（1024px、700px）
 assets/js/main.js       互動：首屏影片、使用流程分頁、AI 草稿打字、機構選擇器、預約表單
-assets/video/           hero-docs：首屏文件整理動畫（播一次停在結果）；care：照護現場（9 秒無縫循環）。皆為 Gemini 生成、無聲，webm + mp4
+assets/video/           首屏影片（Gemini 生成，9 秒無縫循環、無聲；webm + mp4）
 assets/img/             照片（AI 生成，webp）
 ```
 
