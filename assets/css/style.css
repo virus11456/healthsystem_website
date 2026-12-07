@@ -87,3 +87,6 @@ details[open] .plus{transform:rotate(45deg)}
 .if{display:contents}
 .if[hidden],[hidden]{display:none !important}
 
+
+/* 連結一律不加底線 */
+a{text-decoration:none !important}
